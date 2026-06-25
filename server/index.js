@@ -1,7 +1,6 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
-const { v4: uuidv4 } = require('uuid');
 
 const app = express();
 const server = http.createServer(app);
@@ -22,7 +21,6 @@ let colorIdx = 0;
 
 const state = {
   users: {},
-  layers: {},
 };
 
 io.on('connection', (socket) => {
@@ -40,7 +38,6 @@ io.on('connection', (socket) => {
 
     socket.emit('sync:state', {
       users: state.users,
-      layers: Object.values(state.layers),
     });
 
     socket.broadcast.emit('user:joined', user);
@@ -51,29 +48,6 @@ io.on('connection', (socket) => {
     if (!state.users[socket.id]) return;
     state.users[socket.id].location = { lat, lng, accuracy };
     socket.broadcast.emit('user:location', { id: socket.id, lat, lng, accuracy });
-  });
-
-  socket.on('layer:create', (data) => {
-    const layer = {
-      ...data,
-      id: uuidv4(),
-      userId: socket.id,
-      userName: state.users[socket.id]?.name || '?',
-      createdAt: Date.now(),
-    };
-    state.layers[layer.id] = layer;
-    io.emit('layer:created', layer);
-  });
-
-  socket.on('layer:delete', ({ id }) => {
-    if (!state.layers[id]) return;
-    delete state.layers[id];
-    io.emit('layer:deleted', { id });
-  });
-
-  socket.on('layer:visibility', ({ id, visible }) => {
-    if (state.layers[id]) state.layers[id].visible = visible;
-    io.emit('layer:visibility', { id, visible });
   });
 
   socket.on('disconnect', () => {

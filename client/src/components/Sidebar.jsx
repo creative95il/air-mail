@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function Sidebar({ myId, username, users, layers, connected, onLayerDelete }) {
+export default function Sidebar({ myId, username, users, connected }) {
   const [tab, setTab] = useState('users');
   const [collapsed, setCollapsed] = useState(false);
 
@@ -61,12 +61,6 @@ export default function Sidebar({ myId, username, users, layers, connected, onLa
         >
           משתמשים ({userList.length})
         </button>
-        <button
-          className={`tab-btn ${tab === 'layers' ? 'active' : ''}`}
-          onClick={() => setTab('layers')}
-        >
-          שכבות ({layers.length})
-        </button>
       </div>
 
       <div className="tab-content">
@@ -91,38 +85,6 @@ export default function Sidebar({ myId, username, users, layers, connected, onLa
                 <div className={`user-item-gps ${u.location ? 'active' : ''}`} title="GPS">
                   {u.location ? '📡' : '⊘'}
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {tab === 'layers' && (
-          <div className="layers-list">
-            {layers.length === 0 && (
-              <div className="empty-state">אין שכבות פעילות<br />השתמש בכלים לציור</div>
-            )}
-            {layers.map((layer) => (
-              <div key={layer.id} className="layer-item">
-                <div className="layer-color-bar" style={{ background: layer.color }} />
-                <div className="layer-info">
-                  <div className="layer-name">{layer.name || 'שכבה'}</div>
-                  <div className="layer-meta">
-                    <span className={`layer-type type-${layer.type}`}>
-                      {layer.type === 'polygon' && 'פוליגון'}
-                      {layer.type === 'line' && 'קו'}
-                      {layer.type === 'marker' && 'סמן'}
-                      {layer.type === 'clock' && 'שעון'}
-                    </span>
-                    <span className="layer-user">{layer.userName}</span>
-                  </div>
-                </div>
-                <button
-                  className="layer-delete-btn"
-                  onClick={() => onLayerDelete(layer.id)}
-                  title="מחק שכבה"
-                >
-                  ×
-                </button>
               </div>
             ))}
           </div>

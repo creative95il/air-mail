@@ -9,7 +9,6 @@ export default function App() {
   const [joined, setJoined] = useState(false);
   const [myId, setMyId] = useState(null);
   const [users, setUsers] = useState({});
-  const [layers, setLayers] = useState([]);
   const [connected, setConnected] = useState(false);
 
   const [pendingUsername, setPendingUsername] = useState(null);
@@ -31,9 +30,8 @@ export default function App() {
       setMyId(null);
     });
 
-    socket.on('sync:state', ({ users: u, layers: l }) => {
+    socket.on('sync:state', ({ users: u }) => {
       setUsers(u);
-      setLayers(l);
       setJoined(true);
     });
 
@@ -56,14 +54,6 @@ export default function App() {
       });
     });
 
-    socket.on('layer:created', (layer) => {
-      setLayers((prev) => [...prev, layer]);
-    });
-
-    socket.on('layer:deleted', ({ id }) => {
-      setLayers((prev) => prev.filter((l) => l.id !== id));
-    });
-
     return () => {
       socket.off('connect');
       socket.off('disconnect');
@@ -71,8 +61,6 @@ export default function App() {
       socket.off('user:joined');
       socket.off('user:location');
       socket.off('user:left');
-      socket.off('layer:created');
-      socket.off('layer:deleted');
       socket.disconnect();
     };
   }, [pendingUsername, username]);
@@ -84,14 +72,6 @@ export default function App() {
 
   const handleLocationUpdate = useCallback((lat, lng) => {
     socket.emit('user:location', { lat, lng });
-  }, []);
-
-  const handleLayerCreate = useCallback((layerData) => {
-    socket.emit('layer:create', layerData);
-  }, []);
-
-  const handleLayerDelete = useCallback((id) => {
-    socket.emit('layer:delete', { id });
   }, []);
 
   const activeUsername = pendingUsername || username;
@@ -115,18 +95,13 @@ export default function App() {
         myId={myId}
         username={activeUsername}
         users={users}
-        layers={layers}
         connected={connected}
-        onLayerDelete={handleLayerDelete}
       />
       <MapView
         myId={myId}
         myColor={users[myId]?.color || '#4ECDC4'}
         users={users}
-        layers={layers}
         onLocationUpdate={handleLocationUpdate}
-        onLayerCreate={handleLayerCreate}
-        onLayerDelete={handleLayerDelete}
       />
     </div>
   );
